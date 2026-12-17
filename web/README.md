@@ -49,7 +49,8 @@ down the middle, the wire itself drawn running the panel's height.
 
 ## Run it locally
 
-mise does both steps: `mise run web`. By hand, from the repo root:
+devenv does both steps: `devenv tasks run web:serve`. By hand, from
+the repo root:
 
     python3 -m http.server
 

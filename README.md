@@ -18,6 +18,8 @@ schematics, and one day built for real:
   (clock module so far)
 - real breadboards, one day
 
+Licensed under [AGPL-3.0](LICENSE).
+
 Every build runs the same control-ROM images ([roms/](roms/README.md),
 generated from one place: [tools/genroms.py](tools/genroms.py)) and
 the same program gallery ([programs/](programs/README.md)). Each
@@ -28,13 +30,15 @@ programs").
 
 ## Quick start
 
-With [mise](https://mise.jdx.dev/), every workflow is one command -
-`mise tasks` lists the menu. The two starting places:
+With [devenv](https://devenv.sh) (nix is the prerequisite),
+`devenv shell` is the one-time setup: it builds the locked runtime
+and wires the git hooks. Every workflow is then one command -
+`devenv tasks list` lists the menu. The two starting places:
 
-    mise run web    # the machine in a browser, served and opened
-    mise run test   # every check at once
+    devenv tasks run web:serve    # the machine in a browser, served and opened
+    devenv tasks run test:all     # every check at once
 
-Without mise, the same commands by hand (all of them documented in
+Without devenv, the same commands by hand (all of them documented in
 [docs/tools.md](docs/tools.md)). The web build runs the machine in a
 browser - pure HTML, CSS and JavaScript, no build step, no backend.
 From the repo root:
@@ -67,15 +71,27 @@ language, [.hl](docs/language.md).
 
 | directory | contents |
 |-----------|----------|
-| [docs/](docs/README.md) | The real documentation - one document per domain |
+| [docs/](docs/README.md) | The real documentation - the map, the role homes, one document per domain |
 | [roms/](roms/README.md) | The machine's ROM images: what every build runs |
 | [programs/](programs/README.md) | The program gallery (.hl sources, compiled by tools/compile.py) |
-| [tools/](tools/README.md) | The .hl compiler, the assembler and the ROM generator |
+| [tools/](tools/README.md) | The .hl compiler, the assembler, the ROM generator - and the repo's guards |
 | [digital/](digital/README.md) | The Digital build + its tools |
 | [web/](web/README.md) | The web build + its build and test scripts |
 | [kicad/](kicad/README.md) | Ben's KiCad project - the reference build |
 | [crumb/](crumb/README.md) | The Crumb build (clock module in progress) |
 | [schematics/](schematics/README.md) | Ben's original module schematics |
+
+## How the repo works
+
+| | |
+|---|---|
+| [RULEBOOK.md](RULEBOOK.md) | every enforced rule, its enforcer, its proof |
+| [plans/](plans/README.md) | roadmap, stories, ADRs, specs, history, open questions |
+| [Workflows](docs/dev/workflows/README.md) | plan, build, ship, fix - the day-to-day loop |
+| [Standards](docs/dev/standards/writing.md) | code, testing, design, writing, documentation |
+| [Changelog](CHANGELOG.md) | what changed, for humans |
+| [AGENTS.md](AGENTS.md) | the router for AI coding agents |
+| [Contributing](CONTRIBUTING.md) | the loop, in one line: plan -> build -> ship |
 
 ## Documentation
 

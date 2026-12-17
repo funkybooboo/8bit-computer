@@ -1,0 +1,157 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Cancel in-progress runs on the same branch when a new push arrives
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # ----------------------------------------------------------------------------
+  # Lint
+  # The repo's own gate: shell syntax, JSON validity, ASCII content,
+  # link resolution, the grep-c trap scan, and the rulebook. Same
+  # command as local `devenv tasks run guard:lint`, on the locked
+  # runtime -- the devenv binary cache is a prerequisite, not an
+  # optimization (without it the runner rebuilds the profile from
+  # source and outruns any sane timeout).
+  # ----------------------------------------------------------------------------
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: cachix/install-nix-action@v31
+
+      - uses: cachix/cachix-action@v16
+        with:
+          name: devenv
+
+      - name: Install devenv
+        run: nix profile add nixpkgs#devenv
+
+      - name: Run the repo lint gate
+        run: devenv tasks run guard:lint
+
+  # ----------------------------------------------------------------------------
+  # Rulebook
+  # Every enforced rule in RULEBOOK.md has an enforcer and a live
+  # proof; the table is never empty.
+  # ----------------------------------------------------------------------------
+  rulebook:
+    name: Rulebook
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: cachix/install-nix-action@v31
+
+      - uses: cachix/cachix-action@v16
+        with:
+          name: devenv
+
+      - name: Install devenv
+        run: nix profile add nixpkgs#devenv
+
+      - name: Check the rulebook
+        run: devenv tasks run guard:rulebook-check
+
+  # ----------------------------------------------------------------------------
+  # Self-Test
+  # Fire every guard on a real violation, then pass clean -- the
+  # proofs behind the rulebook, rerunnable on every push.
+  # ----------------------------------------------------------------------------
+  selftest:
+    name: Self-Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: cachix/install-nix-action@v31
+
+      - uses: cachix/cachix-action@v16
+        with:
+          name: devenv
+
+      - name: Run the guards' self-test
+        run: devenv tasks run guard:selftest
+
+  # ----------------------------------------------------------------------------
+  # Test (the stack slot)
+  # The machine's own definition of correct, same command as local
+  # `devenv tasks run test:all`: every gallery program against its
+  # frozen expectations, the display ROM decode, and the roms/
+  # drift check -- python and node from the lock.
+  # ----------------------------------------------------------------------------
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: cachix/install-nix-action@v31
+
+      - uses: cachix/cachix-action@v16
+        with:
+          name: devenv
+
+      - name: Install devenv
+        run: nix profile add nixpkgs#devenv
+
+      - name: Run the machine's checks
+        run: devenv tasks run test:all
+
+  # ----------------------------------------------------------------------------
+  # Secrets
+  # Scan full history and each push for leaked credentials.
+  # ----------------------------------------------------------------------------
+  secrets:
+    name: Secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # ----------------------------------------------------------------------------
+  # All Checks
+  # A single job that requires all others to pass. Use this as the
+  # required status check in branch protection rules -- that way only
+  # one rule needs updating when jobs are added or removed.
+  # ----------------------------------------------------------------------------
+  all-checks:
+    name: All Checks
+    runs-on: ubuntu-latest
+    needs: [lint, rulebook, selftest, test, secrets]
+    if: always()
+    steps:
+      - name: Verify all jobs passed
+        run: |
+          results='${{ toJSON(needs) }}'
+          if echo "$results" | grep -q '"result":"failure"'; then
+            echo "One or more jobs failed."
+            exit 1
+          fi
+          if echo "$results" | grep -q '"result":"cancelled"'; then
+            echo "One or more jobs were cancelled."
+            exit 1
+          fi
+          echo "All checks passed."

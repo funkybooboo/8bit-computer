@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Pre-commit hook: secrets first, then the fast lint gate.
+#
+# Keep this fast -- it runs on every commit. Slow checks (full test
+# suite, builds, stack linters) belong in CI or a pre-push hook.
+#
+# Wired by `devenv shell` (git config core.hooksPath .githooks), the
+# one-time setup on a fresh clone. The escape hatch is --no-verify
+# -- using it is a recorded defect, not a convenience.
+
+set -uo pipefail
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+
+# the locked runtime: tools/lib.sh re-execs under the pinned bash
+# and puts the profile's tools on PATH (a fresh clone needs one
+# `devenv shell` first)
+source "$REPO_ROOT/tools/lib.sh"
+
+die_secrets() {
+    printf 'ERROR: secret detected in staged changes\n' >&2
+    printf 'Move the secret to a template (.example) file or an untracked env file.\n' >&2
+    exit 1
+}
+
+# 1. Secret scan on staged changes. gitleaks is pinned in the
+#    devenv profile (tools/lib.sh put it on PATH).
+if command -v gitleaks >/dev/null 2>&1; then
+    gitleaks protect --staged --no-banner --redact ||
+        die_secrets
+else
+    printf '    [WARN]  gitleaks not installed; skipping secret scan (devenv shell builds the profile)\n'
+fi
+
+# 2. The repo lint gate.
+"$REPO_ROOT/tools/lint.sh" || exit 1

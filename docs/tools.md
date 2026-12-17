@@ -16,9 +16,10 @@ node needed); each build directory holds the tools that belong to it:
 - **programs/** - `build.py` (the gallery's entry listings and images)
   and `verify.py` (the expectations check, below).
 
-Every command in this document is wrapped as a mise task as well -
-`mise tasks` lists the menu; the sections below document the
-underlying commands.
+Every command in this document is wrapped as a devenv task as well
+(where it takes no arguments) - `devenv tasks list` lists the menu;
+the sections below document the underlying commands, including the
+argument-taking ones that have no task.
 
 Image files carry the work between the tools and the builds: the assembler
 emits them (raw binary / logisim hex / Intel HEX), EEPROM burners and

@@ -16,6 +16,8 @@ circuit file itself.
   "Digital 0.31 notes"). Use the same jar headless with
   `DIGITAL_JAR=~/.cache/digital-patched/Digital.jar digsim ...`.
 
-(mise: `mise run digital` for the GUI, `mise run simulate` for
-headless runs - the `rom`, `netlist-digital` and `netlist-kicad`
-tasks cover the rest of this directory's tools.)
+(The GUI is a direct call - `digital/gui` - since it is an
+interactive Java application, a human-shell convenience outside the
+locked runtime; so is `digital/digsim` for headless runs. The `rom`,
+`netlist-digital` and `netlist-kicad` tools are direct calls too,
+all documented in [../docs/tools.md](../docs/tools.md).)
