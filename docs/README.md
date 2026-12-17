@@ -57,6 +57,7 @@ need a fact and cannot remember which file owns it.
 | [standards/writing.md](./dev/standards/writing.md) | while writing any file |
 | [standards/documentation.md](./dev/standards/documentation.md) | before adding or editing a doc |
 | [guides/tooling.md](./dev/guides/tooling.md) | before adding a check, a tool, or wondering what just fired |
+| [guides/crumb.md](./dev/guides/crumb.md) | before editing a .cru file, or when a CRUMB save or simulation misbehaves |
 
 Everything the repo enforces is registered in
 [RULEBOOK.md](../RULEBOOK.md). Everything this repo is and how to
