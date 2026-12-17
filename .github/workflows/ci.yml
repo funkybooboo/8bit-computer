@@ -85,6 +85,9 @@ jobs:
         with:
           name: devenv
 
+      - name: Install devenv
+        run: nix profile add nixpkgs#devenv
+
       - name: Run the guards' self-test
         run: devenv tasks run guard:selftest
 
@@ -146,11 +149,14 @@ jobs:
       - name: Verify all jobs passed
         run: |
           results='${{ toJSON(needs) }}'
-          if echo "$results" | grep -q '"result":"failure"'; then
+          # the runner renders needs JSON with or without spaces
+          # after the colons (pretty vs compact) -- the character
+          # classes match both, so a failed job can never slip by
+          if echo "$results" | grep -Eq '"result"[[:space:]]*:[[:space:]]*"failure"'; then
             echo "One or more jobs failed."
             exit 1
           fi
-          if echo "$results" | grep -q '"result":"cancelled"'; then
+          if echo "$results" | grep -Eq '"result"[[:space:]]*:[[:space:]]*"cancelled"'; then
             echo "One or more jobs were cancelled."
             exit 1
           fi
