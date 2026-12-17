@@ -15,8 +15,6 @@ For how work flows from here: [../docs/dev/workflows/plan.md](../docs/dev/workfl
 <!-- The story at the top of the list is the next story. One at a
      time. -->
 
-- [DEV-001: the repo matches the house template](./stories/DEV-001-template-adoption.md)
-
 ## Next
 
 Nothing queued. The standing ambitions live in the README (finish

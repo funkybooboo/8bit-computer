@@ -34,4 +34,5 @@ role has a docs home.
 
 ## Status
 
-doing
+done (shipped 2026-12-17; CI green on the branch -- lint, rulebook,
+selftest, test, secrets, all checks; approved that day)
