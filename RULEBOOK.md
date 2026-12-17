@@ -28,19 +28,19 @@ follow-up commit replaces those names with the real sha.
 
 | rule | enforcer | proof |
 |---|---|---|
-| commit messages follow Conventional Commits and cite their story (USER/DEV/OPS) | tools/commitlint.sh via .githooks/commit-msg | DEV-001's landing commit (probed live; the selftest rejects each bad shape) |
-| no secrets in commits | gitleaks (.githooks/pre-commit + CI) | DEV-001's landing commit (probed live: a staged fake PEM key rejected by name) |
-| every shell file parses | tools/lint.sh (bash -n) | DEV-001's landing commit (probed live in the selftest) |
-| every tracked JSON file is valid | tools/lint.sh | DEV-001's landing commit (probed live in the selftest) |
-| agent-written content is ASCII only | tools/lint.sh (ascii check) | DEV-001's landing commit (probed live in the selftest) |
-| every relative markdown link points at a file that exists | tools/lint.sh (link resolution) | DEV-001's landing commit (probed live in the selftest) |
-| grep -c counts carry or-true in error-exit contexts | tools/lint.sh (grep-c trap scan) | DEV-001's landing commit (probed live; its first catch was the selftest's own generator line) |
-| every enforced rule has an enforcer and a live proof, and this table is never empty | tools/rulebook.sh check | DEV-001's landing commit (probed live in the selftest) |
-| the guards themselves are tested: every check fires on a staged real violation, then the full gate passes clean | tools/selftest.sh via guard:selftest + CI | DEV-001's landing commit (the selftest run of record) |
-| the runtime is locked -- every tool the tasks and guards invoke comes from devenv.nix, never the machine | tools/lib.sh re-exec under pinned bash + CI on the locked runtime | DEV-001's landing commit |
-| every gallery program behaves exactly as its frozen expectations say (programs/verify.py is the contract) | gallery:verify in test:all + the CI Test job | DEV-001's landing commit (the suite predates the row; the row records its enforcer) |
-| the images in roms/ are exactly the generator's tables -- roms/ and tools/genroms.py never drift | rom:check (tools/genroms.py --check) in test:all + the CI Test job | DEV-001's landing commit (the suite predates the row; the row records its enforcer) |
-| the web build decodes output-display.hex exactly as the hardware does | web:display-check (web/test/test_display.mjs) in test:all + the CI Test job | DEV-001's landing commit (the suite predates the row; the row records its enforcer) |
+| commit messages follow Conventional Commits and cite their story (USER/DEV/OPS) | tools/commitlint.sh via .githooks/commit-msg | 8b2f645 (probed live; the selftest rejects each bad shape) |
+| no secrets in commits | gitleaks (.githooks/pre-commit + CI) | 8b2f645 (probed live: a staged fake PEM key rejected by name) |
+| every shell file parses | tools/lint.sh (bash -n) | 8b2f645 (probed live in the selftest) |
+| every tracked JSON file is valid | tools/lint.sh | 8b2f645 (probed live in the selftest) |
+| agent-written content is ASCII only | tools/lint.sh (ascii check) | 8b2f645 (probed live in the selftest) |
+| every relative markdown link points at a file that exists | tools/lint.sh (link resolution) | 8b2f645 (probed live in the selftest) |
+| grep -c counts carry or-true in error-exit contexts | tools/lint.sh (grep-c trap scan) | 8b2f645 (probed live; its first catch was the selftest's own generator line) |
+| every enforced rule has an enforcer and a live proof, and this table is never empty | tools/rulebook.sh check | 8b2f645 (probed live in the selftest) |
+| the guards themselves are tested: every check fires on a staged real violation, then the full gate passes clean | tools/selftest.sh via guard:selftest + CI | 8b2f645 (the selftest run of record) |
+| the runtime is locked -- every tool the tasks and guards invoke comes from devenv.nix, never the machine | tools/lib.sh re-exec under pinned bash + CI on the locked runtime | 8b2f645 |
+| every gallery program behaves exactly as its frozen expectations say (programs/verify.py is the contract) | gallery:verify in test:all + the CI Test job | 8b2f645 (the suite predates the row; the row records its enforcer) |
+| the images in roms/ are exactly the generator's tables -- roms/ and tools/genroms.py never drift | rom:check (tools/genroms.py --check) in test:all + the CI Test job | 8b2f645 (the suite predates the row; the row records its enforcer) |
+| the web build decodes output-display.hex exactly as the hardware does | web:display-check (web/test/test_display.mjs) in test:all + the CI Test job | 8b2f645 (the suite predates the row; the row records its enforcer) |
 
 When a defect appears: fix the class, not the instance; escalate the
 enforcer to the least skippable mechanism that works; prove it fires
