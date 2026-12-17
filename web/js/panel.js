@@ -1,7 +1,7 @@
 // panel.js - the machine's parts as DOM: the modules, the lamps, the
 // switches, the keys. Structure only - main.js owns the machine and
 // decides what is lit; the looks live in css/style.css. Every part here
-// corresponds to something on the real machine (docs/hardware.md,
+// corresponds to something on the real machine (docs/user/hardware.md,
 // "The front panel" and the module sections); nothing else is drawn.
 
 function el(tag, cls, text) {
@@ -50,7 +50,7 @@ export function ledBank(label, bits, color) {
  *  microsteps, the flags): cells left to right in the order given.
  *  lsbFirst maps name i to bit i (when the natural display is LSB
  *  leftmost, like T0..T6); the default maps name i to bit (n-1-i)
- *  (MSB leftmost, like the control word tables in docs/microcode.md). */
+ *  (MSB leftmost, like the control word tables in docs/dev/microcode.md). */
 export function namedLeds(names, color, lsbFirst) {
   const cells = [];
   const box = el("div", "cells");

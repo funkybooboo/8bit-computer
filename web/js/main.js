@@ -14,7 +14,7 @@
 // The machine itself is js/machine.js - cycle-accurate on the real
 // control-ROM images. The display is js/display.js on the real
 // output-display.hex. The parts and their placement follow
-// docs/hardware.md, mirroring the Digital build.
+// docs/user/hardware.md, mirroring the Digital build.
 
 import { parseImage } from "./hex.js";
 import { Machine, ROM2_BITS } from "./machine.js";
@@ -203,7 +203,7 @@ function buildPanel() {
 
 // ---------------------------------------------------------------- actions
 
-/** The control word for the cycle about to execute (docs/microcode.md,
+/** The control word for the cycle about to execute (docs/dev/microcode.md,
  *  "Timing") - the word the panel lamps show, steady between edges. */
 function peekWord() {
   const opcode = machine.ir >> 4;

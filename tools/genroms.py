@@ -20,8 +20,8 @@ The roms are shared by every build; each build loads them its own way:
 Digital via digital/rom.py (they are embedded in the .dig), the web
 build by fetching them, the hardware by burning the Intel HEX files.
 
-Full references: ../docs/instruction-set.md (the ISA),
-../docs/microcode.md (the control unit and timing), ../docs/hardware.md
+Full references: ../docs/user/instruction-set.md (the ISA),
+../docs/dev/microcode.md (the control unit and timing), ../docs/user/hardware.md
 (what is wired where).
 """
 
@@ -29,7 +29,7 @@ import os
 import re
 
 # ---------------------------------------------------------------------------
-# opcodes (canonical; docs/instruction-set.md documents them)
+# opcodes (canonical; docs/user/instruction-set.md documents them)
 # ---------------------------------------------------------------------------
 
 OPCODES = {
@@ -40,7 +40,7 @@ OPCODES = {
 
 # ---------------------------------------------------------------------------
 # the control word: 16 lines, split across the two control ROMs
-# (which ROM drives which line: ../docs/hardware.md, "The control lines")
+# (which ROM drives which line: ../docs/user/hardware.md, "The control lines")
 # ---------------------------------------------------------------------------
 
 ROM1_BITS = {  # U47
@@ -62,7 +62,7 @@ ROM2_BITS = {  # U52
 # then exists only in the matching halves of the ROM images (the halves
 # addressed by the flag; that is what JC/JZ/JNC/JNZ are). T7 is reserved:
 # it is the transient step that resets the step counter, so usable steps
-# are T2..T6 (see ../docs/microcode.md, "Timing").
+# are T2..T6 (see ../docs/dev/microcode.md, "Timing").
 # ---------------------------------------------------------------------------
 
 MICROSTEPS = {
@@ -158,7 +158,7 @@ def control_rom2(**_kw):
 
 # ---------------------------------------------------------------------------
 # the display ROM (the output module's digit patterns; the encoding is
-# documented in ../docs/hardware.md, "The display")
+# documented in ../docs/user/hardware.md, "The display")
 # ---------------------------------------------------------------------------
 
 SEG_DIGITS = [0x7e, 0x30, 0x6d, 0x79, 0x33, 0x5b, 0x5f, 0x70, 0x7f, 0x7b]
@@ -170,7 +170,7 @@ def output_display(swap_banks=False):
     """U45: 4-digit multiplexed decimal/hex display ROM (28C16, 2 KiB).
 
     The address/segment encoding (digit pages, DEC_HEX bank, leading-zero
-    blanking): ../docs/hardware.md, "The display". swap_banks=True swaps
+    blanking): ../docs/user/hardware.md, "The display". swap_banks=True swaps
     which DEC_HEX switch position gives which mode.
     """
     rom = [0] * 2048
@@ -303,7 +303,7 @@ def _generate():
 def _check():
     """Verify the images archived in ../roms/ are exactly these tables,
     and that the fetch and bus rules hold in every control-ROM row
-    (the rules are documented in ../docs/microcode.md)."""
+    (the rules are documented in ../docs/dev/microcode.md)."""
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     for name, preset in PRESETS.items():
         img = preset()

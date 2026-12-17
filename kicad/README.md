@@ -33,5 +33,6 @@ module is printed with e.g. (from the repo root):
 
     kicad/netlist.py --net kicad/8bit-computer.net --refs U44,U45,U46
 
-(mise: `mise run netlist-kicad`; the Digital side of the comparison is
-`mise run netlist-digital`.)
+(A direct call - `kicad/netlist.py` takes the net file and refs as
+arguments; the Digital side of the comparison is
+`digital/netlist.py`.)

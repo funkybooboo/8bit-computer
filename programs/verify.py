@@ -3,7 +3,7 @@
 verify.py - run every program on the web build and check it against
 the expectations table below (per program: the halt status, the OUT
 count within the cap, the first 32 OUT values). What "correct" means,
-and the rules for changing this table: docs/tools.md, "Running
+and the rules for changing this table: docs/dev/tools.md, "Running
 programs".
 
 The OUT sequences were frozen from the 2026-10-24 simulator/web
