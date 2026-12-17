@@ -15,11 +15,11 @@ the hardware does it:
 ## Entering a program
 
 The procedure - dipswitch groups, readback lamps, mode switch - is
-the machine's: [../docs/hardware.md](../docs/hardware.md),
+the machine's: [../docs/user/hardware.md](../docs/user/hardware.md),
 "Front panel"; the app's footer has the same steps. Writing programs
 is the repo's job, not the app's: the sources are
 [programs/](../programs/README.md) (the .hl language:
-[docs/language.md](../docs/language.md)), and the listings are one
+[docs/language.md](../docs/user/language.md)), and the listings are one
 command away - `python3 tools/compile.py programs/count_up.hl` writes
 `count_up.lst` (the entry table) next to the source, or
 `python3 programs/build.py` does the whole gallery.
@@ -36,13 +36,13 @@ fail here exactly the way they fail on the machine. The rest of the
 fidelity story - the two-edge clock, bus discipline, pre-edge
 latching, RESET as wired, the display path, where every control
 wires - is documented in
-[../docs/microcode.md](../docs/microcode.md) and
-[../docs/hardware.md](../docs/hardware.md), with design notes at
+[../docs/dev/microcode.md](../docs/dev/microcode.md) and
+[../docs/user/hardware.md](../docs/user/hardware.md), with design notes at
 the top of js/machine.js and js/display.js.
 
 The panel shows every lamp the hardware has and nothing else -
 no readouts, no conveniences, nothing the machine does not have
-([../docs/hardware.md](../docs/hardware.md), "Front panel"). The
+([../docs/user/hardware.md](../docs/user/hardware.md), "Front panel"). The
 arrangement mirrors the Digital build: left column CLOCK, MAR, RAM,
 IR, CONTROL; right column PC (top), A, ALU, B, OUTPUT; the BUS runs
 down the middle, the wire itself drawn running the panel's height.
@@ -68,7 +68,7 @@ way: a program entered through the switches, the gating, the clock
 
 Correctness is defined by the frozen expectations in
 [../programs/verify.py](../programs/verify.py) - the contract every
-build must reproduce ([../docs/tools.md](../docs/tools.md), "Running programs").
+build must reproduce ([../docs/dev/tools.md](../docs/dev/tools.md), "Running programs").
 
 ## What is here
 

@@ -24,7 +24,7 @@ hatch whose use is recorded in the rulebook, not a convenience.
 
 Every guard is a script in `tools/`, bash so far; the machine's
 own tools live there too and in the build directories -- python and
-javascript, each documented in [tools.md](../../../docs/tools.md). Each one's header comment says what it does, why it
+javascript, each documented in [tools.md](../tools.md). Each one's header comment says what it does, why it
 exists, and how to call it. Run them from anywhere; they find the
 repo root themselves.
 
@@ -67,7 +67,7 @@ flake lock hash-pins every tool they run. The real ones:
 `rom:check`, `rom:generate`, `rom:table`, `crumb:pull`,
 `crumb:push`. Argument-taking operations (compiling one program,
 running one image, the EEPROM tool, the netlists) have no task:
-[tools.md](../../../docs/tools.md) documents each direct call.
+[tools.md](../tools.md) documents each direct call.
 
 The runtime principle (v2): everything the repo's tasks and guards
 invoke -- bash, the text utilities, git, python, node, gitleaks --

@@ -22,9 +22,9 @@ The builds, one line each:
 
 Start with [getting-started.md](./getting-started.md). From there
 the machine reference owns the detail: the
-[hardware](../hardware.md), the [instruction set](../instruction-set.md),
-the [program gallery](../programs.md) and the small
-[.hl language](../language.md) it is written in.
+[hardware](./hardware.md), the [instruction set](./instruction-set.md),
+the [program gallery](./programs.md) and the small
+[.hl language](./language.md) it is written in.
 
 No internal jargon, no architecture terms, no file paths inside
 the source tree.

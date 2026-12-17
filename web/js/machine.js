@@ -8,7 +8,7 @@
 // Nothing is special-cased per instruction: if the ROM images are wrong,
 // programs fail here exactly the way they fail on the machine.
 //
-// Machine model (full reference: docs/microcode.md, docs/instruction-set.md):
+// Machine model (full reference: docs/dev/microcode.md, docs/user/instruction-set.md):
 //   - 8 cycles per instruction: steps T0-T6 stable, T7 the transient step
 //     that resets the step counter (the ROM rows for T7 are all zero)
 //   - fetch (all instructions): T0 MI|CO (MAR <- PC), T1 RO|II|CE
@@ -44,7 +44,7 @@ export function opcodeName(opcode) {
 }
 
 export const MEM_SIZE = 16;  // the MAR is 4 bits
-export const STEPS = 8;      // step counter resets at T7 (docs/microcode.md)
+export const STEPS = 8;      // step counter resets at T7 (docs/dev/microcode.md)
 
 export function controlNames(w1, w2) {
   const names = [];
@@ -80,7 +80,7 @@ export class Machine {
 
   // -- the clock, as the hardware shapes it: one cycle = two edges,
   // registers on the CLK edge, the microstep counter U48 on the inverted
-  // edge (why the control word is stable per cycle: docs/microcode.md,
+  // edge (why the control word is stable per cycle: docs/dev/microcode.md,
   // "Timing") ---------------------------------------------------------
 
   /** The edge the registers step on. Latches every register from the

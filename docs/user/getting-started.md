@@ -39,12 +39,12 @@ works -- the web build has no dependencies of its own.
        devenv tasks run gallery:build
 
    ...then enter it on the panel (the procedure:
-   [hardware.md](../hardware.md), "Front panel"; the app's footer
+   [hardware.md](./hardware.md), "Front panel"; the app's footer
    carries the same steps), press RESET, and watch the display
    count.
 
-4. Pick any program from the [gallery](../programs.md), or write
-   your own in the small [.hl language](../language.md).
+4. Pick any program from the [gallery](./programs.md), or write
+   your own in the small [.hl language](./language.md).
 
 ## Where to go next
 
@@ -52,4 +52,4 @@ works -- the web build has no dependencies of its own.
   ([digital/](../../digital/README.md)), CRUMB
   ([crumb/](../../crumb/README.md)), or the schematics for building
   it real ([schematics/](../../schematics/README.md)).
-- What the machine can do: the [instruction set](../instruction-set.md).
+- What the machine can do: the [instruction set](./instruction-set.md).

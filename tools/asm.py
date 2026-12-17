@@ -5,8 +5,8 @@ language: .asm in, the .lst entry table and the image files out. Every
 instruction is one byte, [opcode:4][operand:4]; anything the hardware
 cannot encode is rejected, not truncated.
 
-Language: ../docs/assembly-language.md. Instructions:
-../docs/instruction-set.md. The opcode numbers come from genroms.py -
+Language: ../docs/user/assembly-language.md. Instructions:
+../docs/user/instruction-set.md. The opcode numbers come from genroms.py -
 the machine's definition, shared with the microcode.
 
   asm.py programs/count_up.asm                   # listing to stdout
@@ -152,7 +152,7 @@ def parse_line(path, lineno, raw):
         return Stmt(lineno, label, "equ", arg, text)
     raise SourceError(
         path, lineno,
-        "unknown instruction or directive %r (see docs/instruction-set.md)" % parts[0],
+        "unknown instruction or directive %r (see docs/user/instruction-set.md)" % parts[0],
     )
 
 

@@ -2,7 +2,7 @@
 
 The program gallery's sources, one .hl file per program - the gallery
 itself, with what each program shows and what it teaches, lives in
-[../docs/programs.md](../docs/programs.md).
+[../docs/user/programs.md](../docs/user/programs.md).
 
 Only the sources are tracked. Everything else here is a build artifact
 and is gitignored: `build.py` writes the compiled .asm, the .lst
@@ -20,4 +20,4 @@ both documented above as direct calls.)
 
 Each program's expected output is frozen in
 [verify.py](verify.py) - the contract every build of the machine must
-reproduce ([../docs/tools.md](../docs/tools.md), "Running programs").
+reproduce ([../docs/dev/tools.md](../docs/dev/tools.md), "Running programs").

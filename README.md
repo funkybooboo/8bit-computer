@@ -2,7 +2,7 @@
 
 One machine, built several ways. This is Ben Eater's 8-bit breadboard
 computer ([eater.net/8bit](https://eater.net/8bit)) - his circuit
-design, plus a few additions ([docs/additions.md](docs/additions.md)) - wired and verified in a
+design, plus a few additions ([docs/user/additions.md](docs/user/additions.md)) - wired and verified in a
 logic simulator, emulated in a browser, checked against the original
 schematics, and one day built for real:
 
@@ -25,7 +25,7 @@ generated from one place: [tools/genroms.py](tools/genroms.py)) and
 the same program gallery ([programs/](programs/README.md)). Each
 program's expected output is frozen in
 [programs/verify.py](programs/verify.py) - the contract every build
-is checked against ([docs/tools.md](docs/tools.md), "Running
+is checked against ([docs/dev/tools.md](docs/dev/tools.md), "Running
 programs").
 
 ## Quick start
@@ -39,7 +39,7 @@ and wires the git hooks. Every workflow is then one command -
     devenv tasks run test:all     # every check at once
 
 Without devenv, the same commands by hand (all of them documented in
-[docs/tools.md](docs/tools.md)). The web build runs the machine in a
+[docs/dev/tools.md](docs/dev/tools.md)). The web build runs the machine in a
 browser - pure HTML, CSS and JavaScript, no build step, no backend.
 From the repo root:
 
@@ -59,11 +59,11 @@ python3 tools/compile.py programs/count_up.hl   # writes programs/count_up.lst
 python3 programs/build.py                   # ...or the whole gallery
 ```
 
-Enter it on the panel (the procedure: [docs/hardware.md](docs/hardware.md),
+Enter it on the panel (the procedure: [docs/user/hardware.md](docs/user/hardware.md),
 "Front panel"; the app's footer has the same steps), press RESET, and
 watch the display count. Pick any program from the
 [gallery](programs/README.md), or write your own in the repo's small
-language, [.hl](docs/language.md).
+language, [.hl](docs/user/language.md).
 
 (Append `?smoke=1` to the URL to run the app's built-in self-check.)
 
@@ -113,7 +113,7 @@ Other projects this one stands on or learned from:
 - [ngdrascal/8bitsim](https://github.com/ngdrascal/8bitsim) - a
   Digital build of Ben's computer, a helpful reference while wiring
   this one; its microcode image was used to cross-check the control
-  ROMs ([docs/microcode.md](docs/microcode.md)).
+  ROMs ([docs/dev/microcode.md](docs/dev/microcode.md)).
 - [kapilpokhrel/eater-8bitemu](https://github.com/kapilpokhrel/eater-8bitemu) -
   a terminal emulator of the stock machine, proof that an emulator
   with a real front panel is worth building. Nothing in this repo is
