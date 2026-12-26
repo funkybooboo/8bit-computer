@@ -39,9 +39,14 @@ caught the A register's dead output enable.
 
 Both tools share one model of the save format, verified against
 `Computer-Mike-Bushell.cru` and the working clock module: breadboard
-hole ids (id = 5*column + row + 315*block), IC tie order (DIP pin
-order, pin 1 at the south-west pin), and rail-strip structure (two
-lines, 12-hole id blocks). One thing a save file cannot say is whether
-a rail line is one electrical net along its whole length or splits;
-`--rails line|block|hole` picks the model (default: whole line) - when
-it matters, confirm in-game with the multimeter.
+hole ids, IC tie order (DIP pin order, pin 1 at the south-west pin),
+and rail-strip structure (two lines, 12-hole id blocks). The rail
+lines are electrically continuous end to end - the proof and the
+format details live in
+[docs/dev/guides/crumb.md](../docs/dev/guides/crumb.md) - so the
+default `--rails line` model matches the hardware; `block` and `hole`
+remain for what-if analysis.
+
+The same guide also records where CRUMB's simulation differs from
+real hardware (undriven inputs read low, PSU cycles do not clear IC
+state) - worth knowing before trusting any single test result.

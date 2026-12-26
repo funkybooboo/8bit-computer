@@ -71,11 +71,42 @@ Decoupling caps (across supply rails, pin 5 CTRL->GND) do not affect f. Monostab
 
 The CRUMB creator's own 8-bit-computer build (764 components, from his video KYTkgplXpXE) - THE reference for this project. Clock module: astable = 1k + 50k + 1M pot + 1uF (~0.7-14 Hz); debounce monostable = 1M + 0.45uF (0.5 s pulse). Supply float 6.16 V. His save also shows the full computer: 12x 14-pin + 20x 16-pin + 7x 20-pin ICs, 5x EEPROMs with base64 programmed data, 7-seg displays, 1M pot.
 
+## Simulation vs real hardware
+
+CRUMB's chips are behavioral models, not transistors: the bits inside
+a register are simulator variables, not cells held by supply voltage.
+Four differences are confirmed; each has bitten this build once.
+
+| behavior | CRUMB | real hardware |
+|---|---|---|
+| undriven digital input | reads LOW (ground) | 74LS drifts high -- an input-structure side effect, not a pull-up (the 74LS173 contains none), unspecified, and 74HC floats undefined |
+| PSU switched off | IC state survives; the module resumes its old value when power returns | the 74LS173 is volatile: power-up leaves registers random or zero |
+| power-on behavior | cannot be rehearsed in the sim | random power-up state is why the machine asserts CLR at boot |
+| the .cru save file | carries IC state: EEPROM contents survive save and load (how the reference build keeps its programmed ROMs) | EEPROMs are nonvolatile; registers are not |
+
+- Undriven-input rule: every active-low pin (173 ~DE and ~MR, 245
+  ~OE) must sit on +5 while idle. In CRUMB, disconnected reads LOW,
+  which ASSERTS an active-low pin. A clear line resting on the ground
+  rail, or left loose, holds the register at zero and reads as
+  "Enable is broken": the enabled output drives 0x00 onto the bus and
+  the LEDs stay dark. Park control wires on +5; move them to ground
+  only to assert.
+- Ben Eater's undriven-bus demonstration (load with nothing driving
+  the bus; every LED lights) cannot be reproduced in CRUMB -- the
+  bus reads zero. Test loading by driving bits to +5 instead.
+- To clear IC state in CRUMB: the circuit's own reset line (verified
+  on the A register), or the game's Reset State, the game-wide
+  simulation reset (the docs show it restoring the battery's charge).
+- netlist.py defaults to whole-line rail continuity, matching the
+  Synth-example proof in the geometry section above; its --check
+  flags any control pin found on a power rail because a parked wire
+  and a welded one look identical in a save snapshot.
+
 ## Traps learned the hard way
 
 - "tool 7 = clock" is WRONG (it is the power supply); "tool 3 = LED" is WRONG (resistor); LED = 6. Misidentifying parts cost two wrong diagnoses -- verify against example circuits, which are authoritative.
 - A wire's "wrong-looking" landing hole may be a deliberate pad for a part not yet plugged in; check for a hovering part (y=3.5 over the board, nil tie array) before "fixing" wires.
 - Frequency complaints that match the RC math exactly are not simulation bugs: check cap values in farads first (0.002 F is enormous).
-- CRUMB's 555 with FLOATING pin 4 (RESET) is dead or erratic - not high-floating like real silicon often is. Tie it to +5V. Cost two debug rounds before the pattern was clear.
+- CRUMB's 555 with FLOATING pin 4 (RESET) is dead or erratic - not high-floating like real silicon often is. Tie it to +5V. Cost two debug rounds before the pattern was clear. The general rule: CRUMB reads every undriven input as LOW -- see Simulation vs real hardware above.
 - Root `<frequency>`/`<timeStep>` are solver RESOLUTION only: frequency x timeStep = 1.0 in every shipped example = the sim always runs real-time. Do not chase 'sim speed' when pulse lengths look wrong.
 - DIAGNOSIS DISCIPLINE: verify every claim against the RAW file bytes before pronouncing. Two of four 'bugs' called in one session were artifacts of the analysis scripts themselves (a coordinate misread produced a retracted wrong-rail diagnosis; a dict-overwrite printed watts as ohms). Read raw, print exact fields, then conclude.
