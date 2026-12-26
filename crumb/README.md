@@ -2,8 +2,8 @@
 
 The machine in [Crumb](https://crumb.breadboard.cc/), the breadboard
 simulator - the dress rehearsal before the real breadboards.
-Current state: the clock module (`Computer.cru`) - a pot-tunable 555
-astable plus a debounced manual pulse, both verified working.
+Current state: the clock module (`Computer.cru`) is verified working;
+the A register is built and under test.
 
 `pull-from-crumb.sh` copies the .cru files from the Steam install into
 this repo (safe direction). `push-to-crumb.sh` pushes them back into the
@@ -18,3 +18,30 @@ reference for the rest of the build; the video and the .cru download
 are linked in the repo-level [Credits](../README.md#credits). His
 clock module: astable = 1k + 50k + 1M pot + 1uF; debounce monostable
 = 1M + 0.45uF.
+
+## Netlisting the saves
+
+`netlist.py` extracts electrical netlists from a .cru save: component
+inventory, every net, per-module IC pin tables, and heuristic wiring
+checks. `cru.py` is the one CLI for .cru files - netlisting plus the
+operations around it:
+
+    python3 crumb/netlist.py crumb/Computer.cru --module "A Register" --check
+    python3 crumb/cru.py diff /tmp/old.cru crumb/Computer.cru --summary
+    python3 crumb/cru.py stats crumb/Computer.cru
+
+`cru.py diff` answers "what did I just build in-game?" - compare a git
+revision against the working file and see every added wire and part
+(`git show HEAD:crumb/Computer.cru > /tmp/old.cru` first). `cru.py
+stats` is the build-progress table, board by board. `netlist.py
+--check` flags control pins welded to power rails - the checks that
+caught the A register's dead output enable.
+
+Both tools share one model of the save format, verified against
+`Computer-Mike-Bushell.cru` and the working clock module: breadboard
+hole ids (id = 5*column + row + 315*block), IC tie order (DIP pin
+order, pin 1 at the south-west pin), and rail-strip structure (two
+lines, 12-hole id blocks). One thing a save file cannot say is whether
+a rail line is one electrical net along its whole length or splits;
+`--rails line|block|hole` picks the model (default: whole line) - when
+it matters, confirm in-game with the multimeter.
