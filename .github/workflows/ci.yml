@@ -38,7 +38,7 @@ jobs:
           name: devenv
 
       - name: Install devenv
-        run: nix profile add nixpkgs#devenv
+        run: nix profile add github:cachix/devenv/v2.4.0
 
       - name: Run the repo lint gate
         run: devenv tasks run guard:lint
@@ -62,7 +62,7 @@ jobs:
           name: devenv
 
       - name: Install devenv
-        run: nix profile add nixpkgs#devenv
+        run: nix profile add github:cachix/devenv/v2.4.0
 
       - name: Check the rulebook
         run: devenv tasks run guard:rulebook-check
@@ -86,7 +86,7 @@ jobs:
           name: devenv
 
       - name: Install devenv
-        run: nix profile add nixpkgs#devenv
+        run: nix profile add github:cachix/devenv/v2.4.0
 
       - name: Run the guards' self-test
         run: devenv tasks run guard:selftest
@@ -112,7 +112,7 @@ jobs:
           name: devenv
 
       - name: Install devenv
-        run: nix profile add nixpkgs#devenv
+        run: nix profile add github:cachix/devenv/v2.4.0
 
       - name: Run the machine's checks
         run: devenv tasks run test:all
