@@ -83,7 +83,7 @@ Four differences are confirmed; each has bitten this build once.
 | PSU switched off | IC state survives; the module resumes its old value when power returns | the 74LS173 is volatile: power-up leaves registers random or zero |
 | power-on behavior | cannot be rehearsed in the sim | random power-up state is why the machine asserts CLR at boot |
 | the .cru save file | carries IC state: EEPROM contents survive save and load (how the reference build keeps its programmed ROMs) | EEPROMs are nonvolatile; registers are not |
-| LED directly on an LS output | whether the clamp is modeled is unverified | the LS output stage's internal source resistance saves the chip, but the LED clamps the node near its ~2 V forward voltage, barely above the 2.0 V logic-high minimum; a known marginal-levels trap |
+| LED directly on an LS output | confirmed: bare LEDs on the A register's Q outputs dragged them low enough that the 245 read every bit as 0; 1k series resistors fixed it | the LS output stage's internal source resistance saves the chip, but the LED clamps the node near its ~2 V forward voltage, barely above the 2.0 V logic-high minimum; a known marginal-levels trap |
 
 - Undriven-input rule: every active-low pin (173 ~DE and ~MR, 245
   ~OE) must sit on +5 while idle. In CRUMB, disconnected reads LOW,
@@ -100,8 +100,13 @@ Four differences are confirmed; each has bitten this build once.
   resistance, which clamps the node near 2 V -- fine for a demo,
   marginal in a machine (see the table row above). The A register's
   eight LEDs were re-tied through 1k (2026-12-27); the bus LEDs
-  already had resistors; the clock module's LED predates the policy
-  and is still bare.
+  already had resistors; the clock module's LED was re-tied in-game
+  the same day.
+- The 74LS245 output enable responds active-LOW, like real
+  hardware: grounding pin 19 drives the B side onto the bus (verified
+  on the A register after the LED fix). The active-HIGH 245 model
+  reported on the crumbsim forum in 2022 does not apply to this game
+  version.
 - To clear IC state in CRUMB: the circuit's own reset line (verified
   on the A register), or the game's Reset State, the game-wide
   simulation reset (the docs show it restoring the battery's charge).

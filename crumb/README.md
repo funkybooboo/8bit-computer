@@ -2,8 +2,9 @@
 
 The machine in [Crumb](https://crumb.breadboard.cc/), the breadboard
 simulator - the dress rehearsal before the real breadboards.
-Current state: the clock module (`Computer.cru`) is verified working;
-the A register is built and under test.
+Current state: the clock module and the A register (`Computer.cru`)
+are verified working -- load, reset, hold, and output to the bus all
+respond by hand.
 
 Build policy: every LED gets a 1k series resistor (the A register's
 LEDs were re-tied; the reasoning lives in the
