@@ -5,7 +5,9 @@ simulator - the dress rehearsal before the real breadboards.
 Current state: the clock module and the A register (`Computer.cru`)
 are verified working -- load, reset, hold, and output to the bus all
 respond by hand; the B register is wired to the same pattern, ready
-for its hand tests.
+for its hand tests; the instruction register is wired the same way
+but mirrored, its low nibble driving the bus and its high nibble
+reserved for the decoder boards.
 
 Build policy: every LED gets a 1k series resistor (the A register's
 LEDs were re-tied; the reasoning lives in the
