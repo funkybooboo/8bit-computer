@@ -50,7 +50,14 @@ Units: 1.27 per hole pitch. col = x/1.27, row = (z - board_pos_z)/1.27 (board po
 | upper-outer | 7..11 | 157 | id = 2.5*col + (row-7)/2 + 157 |
 
 Validated against 40+ holes in project saves AND example circuits (also works for negative cols). Odd rows only produce integer ids on even cols (and vice versa) -- that is normal; observed holes always land on integer ids. Disambiguate which hole a tie really means by the part's path coordinates, not the id alone.
-Rail boards (toolID 1) have holes at rows +-1 only; their rail numbering has "id gaps" but rails are ELECTRICALLY CONTINUOUS end to end (proven: the Synth example powers itself across every gap).
+Rail boards (toolID 1) have holes at rows +-1 only. Each line is 50
+holes in 5-hole groups with a gap pitch every 6th position (k = 5,
+11, 17, ... has no hole); rails are ELECTRICALLY CONTINUOUS end to
+end (proven: the Synth example powers itself across every group gap).
+Tie id = 2*(k - (k+1)//6) + line, counting real holes only; inverse
+k = 6*(h//5) + h%5 with h = (id - line)//2 (proven against every
+wired rail hole in both project saves; parts snap to real holes, so a
+leg can angle over a gap pitch to the next group).
 
 Pot leg geometry (from example pots): 3 legs along x at 2.54 (2-col) pitch centered on the body; body row = the two end legs' row; wiper is 2 rows toward the board center; tie order = [wiper, right end, left end].
 

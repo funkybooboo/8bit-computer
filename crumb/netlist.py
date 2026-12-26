@@ -187,14 +187,16 @@ def strip_hole(part, pos):
 def strip_hole_from_id(hid):
     """Rail-strip tie id -> (line, pitch k, block k//6) or None.
 
-    id = 2*k + line - 2*(k//6); the block term makes it a small search.
-    Line = id parity, verified on every wired rail hole in both .cru files.
+    Each line is 50 holes in 5-hole groups; pitch k = 5 mod 6 is a gap
+    with no hole. id = 2*(k - (k+1)//6) + line, counting real holes;
+    inverse: k = 6*(h//5) + h%5 with h = (id - line)//2. Verified
+    against every wired rail hole in both project .cru files.
     """
     line = hid % 2
-    for blk in range(10):
-        k, rem = divmod(hid - line + 2 * blk, 2)
-        if rem == 0 and k // 6 == blk and 0 <= k <= 59:
-            return (line, k, blk)
+    h = (hid - line) // 2
+    if 0 <= h <= 49:
+        k = 6 * (h // 5) + h % 5
+        return (line, k, k // 6)
     return None
 
 
