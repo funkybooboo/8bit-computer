@@ -5,6 +5,10 @@ simulator - the dress rehearsal before the real breadboards.
 Current state: the clock module (`Computer.cru`) is verified working;
 the A register is built and under test.
 
+Build policy: every LED gets a 1k series resistor (the A register's
+LEDs were re-tied; the reasoning lives in the
+[guide](../docs/dev/guides/crumb.md#simulation-vs-real-hardware)).
+
 `pull-from-crumb.sh` copies the .cru files from the Steam install into
 this repo (safe direction). `push-to-crumb.sh` pushes them back into the
 game - it refuses to run while CRUMB is open, so close the game first.
