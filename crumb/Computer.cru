@@ -20557,12 +20557,12 @@
         <anyType xmlns:q458="http://microsoft.com/wsdl/types/" xsi:type="q458:guid">b6e743d2-5416-4e39-8285-27eb8b79d24f</anyType>
         <anyType xsi:type="ArrayOfVector3S">
           <Vector3S>
-            <x>-12.7513275</x>
+            <x>-10.2113306</x>
             <y>2</y>
             <z>-31.653553</z>
           </Vector3S>
           <Vector3S>
-            <x>-12.7513275</x>
+            <x>-10.2113306</x>
             <y>9.7</y>
             <z>-31.653553</z>
           </Vector3S>
@@ -20584,7 +20584,7 @@
         </anyType>
         <anyType xsi:type="ArrayOfTiePointID">
           <TiePointID>
-            <id>447</id>
+            <id>452</id>
             <parentIdentifier>2e2e3201-7e07-4f5f-8953-ad87dfc87ee2</parentIdentifier>
           </TiePointID>
           <TiePointID>
@@ -20602,12 +20602,12 @@
         <anyType xmlns:q459="http://microsoft.com/wsdl/types/" xsi:type="q459:guid">668e9856-51da-4fb9-b232-2a8f823d5f11</anyType>
         <anyType xsi:type="ArrayOfVector3S">
           <Vector3S>
-            <x>-5.1313324</x>
+            <x>-2.5913306</x>
             <y>2</y>
             <z>-34.19355</z>
           </Vector3S>
           <Vector3S>
-            <x>-5.1313324</x>
+            <x>-2.5913306</x>
             <y>9.7</y>
             <z>-34.19355</z>
           </Vector3S>
@@ -20624,7 +20624,7 @@
         </anyType>
         <anyType xsi:type="ArrayOfTiePointID">
           <TiePointID>
-            <id>461</id>
+            <id>466</id>
             <parentIdentifier>2e2e3201-7e07-4f5f-8953-ad87dfc87ee2</parentIdentifier>
           </TiePointID>
           <TiePointID>
@@ -20642,12 +20642,12 @@
         <anyType xmlns:q460="http://microsoft.com/wsdl/types/" xsi:type="q460:guid">d5caf28d-924e-4067-8f10-c1c965d64012</anyType>
         <anyType xsi:type="ArrayOfVector3S">
           <Vector3S>
-            <x>-10.2113266</x>
+            <x>-7.6713306</x>
             <y>2</y>
             <z>-13.8735523</z>
           </Vector3S>
           <Vector3S>
-            <x>-10.2113266</x>
+            <x>-7.6713306</x>
             <y>9.7</y>
             <z>-13.8735523</z>
           </Vector3S>
@@ -20674,7 +20674,7 @@
         </anyType>
         <anyType xsi:type="ArrayOfTiePointID">
           <TiePointID>
-            <id>137</id>
+            <id>142</id>
             <parentIdentifier>2e2e3201-7e07-4f5f-8953-ad87dfc87ee2</parentIdentifier>
           </TiePointID>
           <TiePointID>
@@ -20692,12 +20692,12 @@
         <anyType xmlns:q461="http://microsoft.com/wsdl/types/" xsi:type="q461:guid">34016553-677d-46af-b2d1-d3af2fb57fe0</anyType>
         <anyType xsi:type="ArrayOfVector3S">
           <Vector3S>
-            <x>-2.59133148</x>
+            <x>-0.0513306</x>
             <y>2</y>
             <z>-13.8735523</z>
           </Vector3S>
           <Vector3S>
-            <x>-2.59133148</x>
+            <x>-0.0513306</x>
             <y>9.7</y>
             <z>-13.8735523</z>
           </Vector3S>
@@ -20729,7 +20729,7 @@
         </anyType>
         <anyType xsi:type="ArrayOfTiePointID">
           <TiePointID>
-            <id>152</id>
+            <id>157</id>
             <parentIdentifier>2e2e3201-7e07-4f5f-8953-ad87dfc87ee2</parentIdentifier>
           </TiePointID>
           <TiePointID>
