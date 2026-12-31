@@ -102,11 +102,11 @@
 
     # -- crumb: the CRUMB build ------------------------------------------
     "crumb:pull" = {
-      description = "Copy the .cru files from the CRUMB install into the repo - the safe direction (--dry-run shows what would move; argument-taking, so run crumb/pull-from-crumb.sh directly for that)";
+      description = "Copy the .cru files (plus arduino/ and roms/) from the CRUMB install into the repo - the safe direction; lists pending changes and asks y/N before writing (--yes skips, --dry-run only lists)";
       exec = "cd \"$DEVENV_ROOT\" && bash crumb/pull-from-crumb.sh";
     };
     "crumb:push" = {
-      description = "Push the repo's .cru files into CRUMB, overwriting the game's copies - refuses while the game is open (crumb/push-to-crumb.sh --dry-run first)";
+      description = "Push the repo's .cru files (plus arduino/ and roms/) into CRUMB, overwriting the game's copies - refuses while the game is open, lists pending changes and asks y/N before writing (--yes skips, --dry-run only lists)";
       exec = "cd \"$DEVENV_ROOT\" && bash crumb/push-to-crumb.sh";
     };
 
