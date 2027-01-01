@@ -1,10 +1,11 @@
-; add.hl - add two data bytes and display the sum (14 + 28 = 42)
-; The base case of the gallery - every other program is this plus
-; a loop or a branch. The vars are data in RAM, not code, and the
-; one line of arithmetic is three instructions (LDA, ADD, STA):
-; the accumulator is the only place numbers add.
-var x = 14
+; add.hl - add a nibble immediate and a data byte, display the sum
+; (14 + 28 = 42)
+; The ISA's two data paths, in five bytes: 14 fits a nibble, so it
+; rides inside the instruction (LDI 14 - opcode and operand packed
+; in one byte); 28 does not, so it must live in RAM as data - var y,
+; not code - and ADD y reaches it by address. Both operands have to
+; be machine values, not compile-time constants: variables never
+; fold, so the ADD genuinely runs.
 var y = 28
-x = x + y
-out x
+out 14 + y
 halt
