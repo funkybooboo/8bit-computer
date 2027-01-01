@@ -74,11 +74,17 @@ to the game's own exports).
 
 - `con-rom1.hex` + `con-rom2.hex` - the control pair: ROM1 bits 7..0
   = HLT MI RI RO IO II AI AO, ROM2 bits 7..0 = EO SU BI OI CE CO J
-  FI; step on A0-A2, opcode on A3-A6, CF on A8, ZF on A9. Ground
-  the flag lines until the flags register exists - the JC/JZ
-  family then does nothing, by design. The full 16-opcode ISA is
-  already in the table; edit MICROSTEPS in tools/genroms.py, run
-  rom:generate, then this script to refresh the CRUMB copies.
+  BO; step on A0-A2, opcode on A3-A6, CF on A8, ZF on A9. Ground
+  the flag lines until the flags register exists - the grounded
+  halves make JC/JZ never jump and JNC/JNZ always do, so the
+  conditionals wait for the flags register. ROM2 bit 0 is BO, not
+  genroms' FI: the flags register is not built yet, the pin is
+  wired to the B register's output enable, and no instruction
+  asserts it - roms.py masks the bit so the arithmetic execute
+  steps cannot drive the ALU and the B register onto the bus
+  together. The full 16-opcode ISA is already in the table; edit
+  MICROSTEPS in tools/genroms.py, run rom:generate, then this
+  script to refresh the CRUMB copies.
 - `out-display.hex` - the output module's single 28C16, the
   multiplexed 4-digit design (U45): the byte on A0-A7, the digit
   page on A8-A9 (the multiplex counter), the bank on A10 - 0 is

@@ -3,25 +3,35 @@
 
 CRUMB exporter over tools/genroms.py, the repo's source of truth
 for the machine's opcodes and microcode. The control pair renders
-genroms.py's 28C16 images unchanged; the display image is the one
-thing this script owns - a verbatim transcription of Ben Eater's
-own sketch, deliberately kept out of the global tool (the CRUMB
-build's display is its own design, not the web/hardware one). Both
+genroms.py's 28C16 images with one bit masked - ROM2 bit 0 is BO on
+this build, not genroms' FI (control_pair, below); the display
+image is the one thing this script owns - a verbatim transcription
+of Ben Eater's own sketch, deliberately kept out of the global
+tool (the CRUMB build's display is its own design, not the
+web/hardware one). Both
 are rendered in the format CRUMB's in-game Hex Editor loads (16
 space-separated hex bytes per line, 128 lines, trailing space, LF
 - byte-identical to the files CRUMB itself exports to
 Documents/roms).
 
   roms/con-rom1.hex    control half: HLT MI RI RO IO II AI AO  (U47)
-  roms/con-rom2.hex    control half: EO SU BI OI CE CO J FI   (U52)
+  roms/con-rom2.hex    control half: EO SU BI OI CE CO J BO   (U52)
   roms/out-display.hex  the output module's display ROM         (U45)
 
 Control addressing (genroms.py, per docs/dev/microcode.md): step on
 A0-A2, opcode on A3-A6, CF on A8, ZF on A9; the images are replicated
 across A7 and A10 so any wiring of those bits reads correctly. Ground
-A8/A9 until the flags register exists - the JC/JZ family then simply
-does nothing, by design. Bit layout: ROM1 bits 7..0 = HLT MI RI RO IO
-II AI AO; ROM2 bits 7..0 = EO SU BI OI CE CO J FI.
+A8/A9 until the flags register exists: the grounded flags pin the
+CF=0/ZF=0 halves, where JC/JZ never jump and JNC/JNZ always do -
+the conditionals wake up when the flags register lands. Bit layout:
+ROM1 bits 7..0 = HLT MI RI RO IO II AI AO, rendered exactly as
+genroms lays them out; ROM2 bits 7..0 = EO SU BI OI CE CO J BO -
+genroms' assignment with one pin rewired: bit 0 carries BO (the B
+register's output enable, U23's ~OE through inverter U10), not FI
+(the flags register is not built yet), and control_pair masks it to
+zero because no instruction asserts BO - unmasked, the FI bits set
+on the ADD/SUB/ADDI/SUBI/DBL execute steps would assert BO
+alongside EO and drive the bus twice.
 
 Display: the output module's single 28C16, the multiplexed
 4-digit design (this script's multiplexed_display, U45): the byte
@@ -58,6 +68,42 @@ sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 import genroms                      # noqa: E402 - the tables' home
 
 ROM_SIZE = 2048                     # 28C16: 2K x 8
+
+# genroms' control-word assignment, pinned: the images this script
+# renders are correct only while genroms lays the lines out exactly
+# like this, so control_pair refuses to render if they move. ROM1
+# matches this build's wiring bit for bit; ROM2's bit 0 is the one
+# pin this build wires differently - FI there, BO here (the flags
+# register is not built yet; BO is the B register's output enable,
+# U23's ~OE through inverter U10).
+GENROMS_ROM1_BITS = {"HLT": 0x80, "MI": 0x40, "RI": 0x20, "RO": 0x10,
+                     "IO": 0x08, "II": 0x04, "AI": 0x02, "AO": 0x01}
+GENROMS_ROM2_BITS = {"EO": 0x80, "SU": 0x40, "BI": 0x20, "OI": 0x10,
+                     "CE": 0x08, "CO": 0x04, "J": 0x02, "FI": 0x01}
+BO_BIT = 0x01                       # ROM2 bit 0 on this build - BO
+
+
+def control_pair():
+    """The control-ROM pair in this build's wiring.
+
+    ROM1 renders genroms' image unchanged; ROM2 renders it with bit 0
+    masked to zero - the one pin this build wires differently. In
+    genroms' layout that bit is FI; here it is BO (the B register's
+    output enable, U23's ~OE through inverter U10), and no instruction
+    in the ISA asserts BO yet, so every row must read zero there.
+    Unmasked, the FI bits genroms sets on the ADD/SUB/ADDI/SUBI/DBL
+    execute steps would assert BO alongside EO - the ALU and the B
+    register would drive the bus together. When the flags register
+    lands, FI needs a pin of its own; bit 0 is taken.
+    """
+    if (genroms.ROM1_BITS != GENROMS_ROM1_BITS
+            or genroms.ROM2_BITS != GENROMS_ROM2_BITS):
+        raise SystemExit(
+            "crumb/roms.py: genroms' control-word bits no longer match "
+            "the pinned layout - re-check the microcode EEPROM wiring "
+            "before regenerating the CRUMB ROMs")
+    r1, r2 = genroms.control_images()
+    return r1, bytes(b & (0xFF ^ BO_BIT) for b in r2)
 
 # Ben Eater's digit patterns, the sketch's digits[] verbatim
 # (arduino/multiplexed-display.c; identical to genroms.SEG_DIGITS,
@@ -107,7 +153,7 @@ def main(argv=None):
         description="export the machine's ROMs in CRUMB's Hex Editor format")
     args = ap.parse_args(argv)
 
-    r1, r2 = genroms.control_images()
+    r1, r2 = control_pair()
     images = [
         ("con-rom1.hex", r1),
         ("con-rom2.hex", r2),
