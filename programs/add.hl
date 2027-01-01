@@ -1,0 +1,10 @@
+; add.hl - add two data bytes and display the sum (14 + 28 = 42)
+; The base case of the gallery - every other program is this plus
+; a loop or a branch. The vars are data in RAM, not code, and the
+; one line of arithmetic is three instructions (LDA, ADD, STA):
+; the accumulator is the only place numbers add.
+var x = 14
+var y = 28
+x = x + y
+out x
+halt

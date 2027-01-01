@@ -38,6 +38,7 @@ CAP = 20000  # the cycle cap the expectations were frozen with
 # program -> (halted, total OUTs within CAP, first 32 OUT values)
 EXPECTED = {
     "abs_diff": (True, 1, [5]),
+    "add": (True, 1, [42]),
     "show_bits": (False, 303, [1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1]),
     "set_both_flags": (True, 2, [255, 0]),
     "count_up": (False, 500, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]),
