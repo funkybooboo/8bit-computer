@@ -13,10 +13,12 @@ Build policy: every LED gets a 1k series resistor (the A register's
 LEDs were re-tied; the reasoning lives in the
 [guide](../docs/dev/guides/crumb.md#simulation-vs-real-hardware)).
 
-`pull-from-crumb.sh` copies the .cru files from the Steam install into
-this repo (safe direction). `push-to-crumb.sh` pushes them back into the
-game - it refuses to run while CRUMB is open, so close the game first.
-`--dry-run` shows what would move, in either script.
+`pull-from-crumb.sh` copies the .cru files plus the arduino/ sketches and
+roms/ ROM hex from the Steam install into this repo (safe direction).
+`push-to-crumb.sh` pushes them back into the game - it refuses to run while
+CRUMB is open, so close the game first. Both list the pending changes and
+ask y/N before writing anything - the default answer is no; `--yes` skips
+the prompt and `--dry-run` lists only.
 
 (devenv: `devenv tasks run crumb:pull` / `crumb:push`.)
 
@@ -58,3 +60,45 @@ remain for what-if analysis.
 The same guide also records where CRUMB's simulation differs from
 real hardware (undriven inputs read low, PSU cycles do not clear IC
 state) - worth knowing before trusting any single test result.
+
+## ROM images
+
+`roms.py` is a thin adapter over [tools/genroms.py](../tools/genroms.py),
+the repo's source of truth for the opcodes and microcode: it renders
+the same tables every other build runs in the format CRUMB's in-game
+Hex Editor loads (16 bytes per line, trailing space - byte-identical
+to the game's own exports).
+
+    python3 crumb/roms.py            # writes con-rom1/2 + out-display
+    devenv tasks run rom:table       # prints the canonical microcode
+
+- `con-rom1.hex` + `con-rom2.hex` - the control pair: ROM1 bits 7..0
+  = HLT MI RI RO IO II AI AO, ROM2 bits 7..0 = EO SU BI OI CE CO J
+  FI; step on A0-A2, opcode on A3-A6, CF on A8, ZF on A9. Ground
+  the flag lines until the flags register exists - the JC/JZ
+  family then does nothing, by design. The full 16-opcode ISA is
+  already in the table; edit MICROSTEPS in tools/genroms.py, run
+  rom:generate, then this script to refresh the CRUMB copies.
+- `out-display.hex` - the output module's single 28C16, the
+  multiplexed 4-digit design (U45): the byte on A0-A7, the digit
+  page on A8-A9 (the multiplex counter), the bank on A10 - 0 is
+  the unsigned decimal view (no leading-zero blanking: 7 reads
+  007, sign page blank), 1024 the two's-complement view (abs()
+  digits, sign page 0x01 when negative). The content is Ben
+  Eater's own, transcribed from his multiplexed-display.ino
+  programmer sketch (local copy: arduino/multiplexed-display.c)
+  into crumb/roms.py - the global tools stay untouched; the
+  web/hardware build's dec/hex image (roms/output-display.hex)
+  is separate and unaffected. If the digits come out inverted
+  once wired, the CRUMB display part wants the complement -
+  invert the bytes rather than re-wiring.
+
+The push script syncs `roms/` into the game's `Documents/roms`, and
+the 28C16's Hex Editor loads them from there. CRUMB does not
+persist EEPROM contents in the `.cru` save - every fresh open
+starts blank - so `roms/` in git is the CRUMB copy of the truth,
+reloaded in-game each session. `test-all-ones.hex` and
+`test-all-zeros.hex` are burn-verification images, not generated
+by the script. `mike-*.hex`
+are Mike's own exports kept as reference; his machines use a
+different bit layout, so they never go into our sockets.
