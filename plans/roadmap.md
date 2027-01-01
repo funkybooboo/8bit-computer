@@ -17,8 +17,8 @@ For how work flows from here: [../docs/dev/workflows/plan.md](../docs/dev/workfl
 
 ## Next
 
-Nothing queued. The standing ambitions live in the README (finish
-the CRUMB build, build the real machine one day); either becomes a
-story when it becomes work.
+- [USER-002: the machine runs in Verilog](stories/USER-002-verilog-build.md)
+  -- queued behind the CRUMB build (USER-001); the shape and open
+  points live in [specs/verilog-build.md](specs/verilog-build.md)
 
 <!-- A dead idea is removed completely -- see plans/README.md. -->
