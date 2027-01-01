@@ -1,136 +1,127 @@
-//-- Pins for Shift Registers
-#define SER 0
-#define RCLK 1
-#define SRCLK 2
-#define _SRCLR 3
+#define SHIFT_DATA 2
+#define SHIFT_CLK 3
+#define SHIFT_LATCH 4
+#define EEPROM_D0 5
+#define EEPROM_D7 12
+#define WRITE_EN 13
 
-//-- Write Enable pin for EEPROM
-#define WRITE 12
+/*
+ * Output the address bits and outputEnable signal using shift registers.
+ */
+void setAddress(int address, bool outputEnable) {
+  shiftOut(SHIFT_DATA, SHIFT_CLK, MSBFIRST, (address >> 8) | (outputEnable ? 0x00 : 0x80));
+  shiftOut(SHIFT_DATA, SHIFT_CLK, MSBFIRST, address);
 
-//-- Choice of EEPROM 1 or 2 for the CPU. Microcode instructions are 16 bit 
-//-- and need to be split into 8 bits for each EEPROM
-#define CHOICE 13
+  digitalWrite(SHIFT_LATCH, LOW);
+  digitalWrite(SHIFT_LATCH, HIGH);
+  digitalWrite(SHIFT_LATCH, LOW);
+}
 
-//-- EEPROM 1 Control signals
 
-#define II 1 << 0
-#define RO 1 << 1
-#define RI 1 << 2
-#define MI 1 << 3
-#define OI 1 << 4
-#define BI 1 << 5
-#define EO 1 << 6
-#define SU 1 << 7
+/*
+ * Read a byte from the EEPROM at the specified address.
+ */
+byte readEEPROM(int address) {
+  for (int pin = EEPROM_D0; pin <= EEPROM_D7; pin += 1) {
+    pinMode(pin, INPUT);
+  }
+  setAddress(address, /*outputEnable*/ true);
 
-//-- EEPROM 2 Control Signals
+  byte data = 0;
+  for (int pin = EEPROM_D7; pin >= EEPROM_D0; pin -= 1) {
+    data = (data << 1) + digitalRead(pin);
+  }
+  return data;
+}
 
-#define CO 1 << 8
-#define CE 1 << 9
-#define J 1 << 10
-#define AO 1 << 11
-#define AI 1 << 12
-#define BO 1 << 13
-#define IO 1 << 14
-#define HLT 1 << 15
 
-//-- 8 data pins to write 8bit data to the EEPROM f
+/*
+ * Write a byte to the EEPROM at the specified address.
+ */
+void writeEEPROM(int address, byte data) {
+  setAddress(address, /*outputEnable*/ false);
+  for (int pin = EEPROM_D0; pin <= EEPROM_D7; pin += 1) {
+    pinMode(pin, OUTPUT);
+  }
 
-int dataPins[] = {4, 5, 6, 7, 8, 9, 10, 11};
+  for (int pin = EEPROM_D0; pin <= EEPROM_D7; pin += 1) {
+    digitalWrite(pin, data & 1);
+    data = data >> 1;
+  }
+  digitalWrite(WRITE_EN, LOW);
+  delayMicroseconds(1);
+  digitalWrite(WRITE_EN, HIGH);
+  delay(10);
+}
 
-//-- Our instruction Microcode. We can use up to 16
 
-uint16_t data[] = {
-	CO|MI, CE|RO|II, 0, 0, 0, 0, 0, 0,  		// NOP - 0000
-	CO|MI, CE|RO|II, IO|MI, RO|AI, 0, 0, 0, 0,   	// LDA - 0001
-	CO|MI, CE|RO|II, IO|MI, RO|BI, EO|AI, 0, 0, 0,	// ADD - 0010	
-	0, 0, 0, 0, 0, 0, 0, 0,    	
-	0, 0, 0, 0, 0, 0, 0, 0,				
-	0, 0, 0, 0, 0, 0, 0, 0, 
-	0, 0, 0, 0, 0, 0, 0, 0,
-	0, 0, 0, 0, 0, 0, 0, 0,
-	0, 0, 0, 0, 0, 0, 0, 0, 
-	0, 0, 0, 0, 0, 0, 0, 0, 
-	0, 0, 0, 0, 0, 0, 0, 0, 
-	0, 0, 0, 0, 0, 0, 0, 0, 
-	0, 0, 0, 0, 0, 0, 0, 0, 
-	CO|MI, CE|RO|II, IO|J, 0, 0, 0, 0, 0, 		// JMP - 1101
-	CO|MI, CE|RO|II, AO|OI, 0, 0, 0, 0, 0,		// OUT - 1110 
-	CO|MI, CE|RO|II, HLT, 0, 0, 0, 0, 0	  	// HLT - 1111
-};
+/*
+ * Read the contents of the EEPROM and print them to the serial monitor.
+ */
+void printContents() {
+  for (int base = 0; base <= 255; base += 16) {
+    byte data[16];
+    for (int offset = 0; offset <= 15; offset += 1) {
+      data[offset] = readEEPROM(base + offset);
+    }
+
+    char buf[80];
+    sprintf(buf, "%03x:  %02x %02x %02x %02x %02x %02x %02x %02x   %02x %02x %02x %02x %02x %02x %02x %02x",
+            base, data[0], data[1], data[2], data[3], data[4], data[5], data[6], data[7],
+            data[8], data[9], data[10], data[11], data[12], data[13], data[14], data[15]);
+
+    Serial.println(buf);
+  }
+}
+
+
+// 4-bit hex decoder for common anode 7-segment display
+byte data[] = { 0x81, 0xcf, 0x92, 0x86, 0xcc, 0xa4, 0xa0, 0x8f, 0x80, 0x84, 0x88, 0xe0, 0xb1, 0xc2, 0xb0, 0xb8 };
+
+// 4-bit hex decoder for common cathode 7-segment display
+// byte data[] = { 0x7e, 0x30, 0x6d, 0x79, 0x33, 0x5b, 0x5f, 0x70, 0x7f, 0x7b, 0x77, 0x1f, 0x4e, 0x3d, 0x4f, 0x47 };
+
 
 void setup() {
+  // put your setup code here, to run once:
+  pinMode(SHIFT_DATA, OUTPUT);
+  pinMode(SHIFT_CLK, OUTPUT);
+  pinMode(SHIFT_LATCH, OUTPUT);
+  digitalWrite(WRITE_EN, HIGH);
+  pinMode(WRITE_EN, OUTPUT);
+  Serial.begin(57600);
 
-	//-- Setup for writing to EEPROM
+  // Erase entire EEPROM
+  Serial.print("Erasing EEPROM");
+  for (int address = 0; address <= 2047; address += 1) {
+    writeEEPROM(address, 0xff);
 
-	pinMode(SER, OUTPUT);
-	pinMode(RCLK, OUTPUT);
-	pinMode(SRCLK, OUTPUT);
-	pinMode(_SRCLR, OUTPUT);
-	digitalWrite(_SRCLR, HIGH);
-
-	pinMode(WRITE, OUTPUT);
-	digitalWrite(WRITE, HIGH);
-	
-	pinMode(CHOICE, INPUT);
-	int choice = digitalRead(CHOICE);
-
-	for(int i = 0; i < 8; i++){
-		pinMode(dataPins[i], OUTPUT);
-	}
-
-	//-- Write Data to EEPROM
-
-	for(int adr = 0; adr < sizeof(data)/sizeof(data[0]); adr++){
-
-		//-- Load Address into the Register
-
-		AddressShiftOut(SER, SRCLK, MSBFIRST, adr, 11);
-
-		//-- Shift bits right 8 if writing to other EEPROM
-
-		if(choice == 1)
-			SetDataOut(data[adr] >> 8);
-		else if(choice == 0)
-			SetDataOut(data[adr]);
-	}		
-}
-
-//-- Function to write address to the shift registers
-
-void AddressShiftOut(int dataPin, int clockPin, int bitOrder, int val, int bits)
-{
-
-    for (int i = 0; i < bits; i++) {
-        if (bitOrder == LSBFIRST)
-            digitalWrite(dataPin, !!(val & (1 << i)));
-        else
-            digitalWrite(dataPin, !!(val & (1 << (bits - 1 - i))));
-
-        delay(1);
-        digitalWrite(clockPin, HIGH);
-        delay(1);
-        digitalWrite(clockPin, LOW);
-        delay(1);
+    if (address % 64 == 0) {
+      Serial.print(".");
     }
+  }
+  Serial.println(" done");
+
+
+  // Program data bytes
+  Serial.print("Programming EEPROM");
+  for (int address = 0; address < sizeof(data); address += 1) {
+    writeEEPROM(address, data[address]);
+
+    if (address % 64 == 0) {
+      Serial.print(".");
+    }
+  }
+  Serial.println(" done");
+
+
+  // Read and print out the contents of the EERPROM
+  Serial.println("Reading EEPROM");
+  printContents();
 }
 
-// Write data to the EEPROM
-
-void SetDataOut(int val){
-
-	for(int i = 0; i < 8; i++){
-		digitalWrite(dataPins[i], bitRead(val, i));
-	}
-	delay(1);
-	digitalWrite(WRITE, LOW);
-	delay(1);
-	digitalWrite(WRITE, HIGH);
-}
-
-// The loop function runs over and over again forever
 
 void loop() {
-
-
+  // put your main code here, to run repeatedly:
 
 }
