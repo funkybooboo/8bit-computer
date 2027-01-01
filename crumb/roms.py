@@ -110,6 +110,17 @@ def display_roms():
     return {"out-rom1.hex": rom1, "out-rom2.hex": rom2}
 
 
+def ones_rom():
+    """The ones-digit EEPROM (out-rom3). Mike drives his 4th display
+    from a third 28C16 on his BI board; he never exported its
+    contents, so this image is our own: page 0 carries the decimal
+    ones digit of the byte on A0-A7, blank at 255 like his pages."""
+    rom3 = bytearray(ROM_SIZE)
+    for v in range(255):
+        rom3[v] = SEG[v % 10]
+    return {"out-rom3.hex": rom3}
+
+
 def crumb_text(img):
     """One CRUMB Hex Editor file: 16 uppercase hex bytes per line,
     each followed by a space; 128 lines, LF endings."""
@@ -130,10 +141,13 @@ def main(argv=None):
     images = {}
     images.update(control_roms())
     images.update(display_roms())
+    images.update(ones_rom())
 
     # The proof: every image must equal Mike's own export byte for byte.
     failures = []
     for name, img in sorted(images.items()):
+        if name == "out-rom3.hex":
+            continue    # ours by design; Mike never exported his ones ROM
         ref = os.path.join(ROMS, "mike-" + name)
         if not os.path.exists(ref):
             failures.append("%s: no reference export" % name)

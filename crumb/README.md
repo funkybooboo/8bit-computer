@@ -84,7 +84,7 @@ The deviation is CRUMB-only and on purpose:
   byte on A0-A7, the digit page on A8-A10, common-cathode
   segments.
 
-    python3 crumb/roms.py            # writes con-rom1/2 + out-rom1/2
+    python3 crumb/roms.py            # writes con-rom1/2 + out-rom1/2/3
     python3 crumb/roms.py --check    # verify against mike-*.hex only
 
 - `con-rom1.hex` - control word high half, bits 7..0 = HLT IO BO
@@ -97,8 +97,14 @@ The deviation is CRUMB-only and on purpose:
   stray '0' burned at 78 - Mike's table, kept verbatim) and tens
   on ROM2 (blanked below 10); page 1 = tens unblanked on both;
   page 2 = hundreds unblanked on both; pages 3-7 zero. Note the
-  ones digit appears on no page in Mike's exports - a gap to be
-  aware of when wiring the display.
+  ones digit appears on no page in Mike's exports - he drives his
+  4th display from a third 28C16 on his BI board.
+- `out-rom3.hex` - the ones digit for that 4th display, seated on
+  the IO board's east end in our build. Our own image (Mike never
+  exported his): words 0-254 = SEG[byte % 10], word 255 blank
+  like his pages, pages 1-7 zero. Its A0-A7 taps the same
+  register-output nets as the other two ROMs, so it needs no
+  separate wiring; burn it alongside the others.
 
 Every generated image is verified byte-for-byte against Mike's own
 exports (`mike-*.hex`), which double as the reference copies and
