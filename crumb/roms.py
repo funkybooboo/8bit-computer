@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """roms.py - export the machine's ROMs in CRUMB's Hex Editor format.
 
-Thin adapter over tools/genroms.py, the repo's source of truth for
-the machine's opcodes, microcode, and display encoding. This script
-adds no tables of its own: it renders genroms.py's 28C16 images in the
-format CRUMB's in-game Hex Editor loads (16 space-separated hex bytes
-per line, 128 lines, trailing space, LF - byte-identical to the files
-CRUMB itself exports to Documents/roms).
+CRUMB exporter over tools/genroms.py, the repo's source of truth
+for the machine's opcodes and microcode. The control pair renders
+genroms.py's 28C16 images unchanged; the display image is the one
+thing this script owns - a verbatim transcription of Ben Eater's
+own sketch, deliberately kept out of the global tool (the CRUMB
+build's display is its own design, not the web/hardware one). Both
+are rendered in the format CRUMB's in-game Hex Editor loads (16
+space-separated hex bytes per line, 128 lines, trailing space, LF
+- byte-identical to the files CRUMB itself exports to
+Documents/roms).
 
   roms/con-rom1.hex    control half: HLT MI RI RO IO II AI AO  (U47)
   roms/con-rom2.hex    control half: EO SU BI OI CE CO J FI   (U52)
@@ -20,13 +24,18 @@ does nothing, by design. Bit layout: ROM1 bits 7..0 = HLT MI RI RO IO
 II AI AO; ROM2 bits 7..0 = EO SU BI OI CE CO J FI.
 
 Display: the output module's single 28C16, the multiplexed
-4-digit design (genroms.output_display, U45): the byte on A0-A7,
-the digit page on A8-A9 (the multiplex counter), and the bank on
-A10 - 0 selects the two-hex-digit view (high digit blanked below
-0x10), 1024 the three-decimal-digit view (leading zeros blanked).
-If the digits come out inverted once wired, the CRUMB display part
-wants the complement - regenerate with the bytes inverted rather
-than re-wiring.
+4-digit design (this script's multiplexed_display, U45): the byte
+on A0-A7, the digit page on A8-A9 (the multiplex counter), and
+the bank on A10 - 0 is the unsigned decimal view (no leading-zero
+blanking: 7 reads 007, sign page blank), 1024 the two's-complement
+view (abs() digits, sign page 0x01 when negative). The content is
+Ben Eater's own, transcribed from his multiplexed-display.ino
+(beneater/eeprom-programmer, youtu.be/dLh1n2dErzE); the local copy
+of the sketch is arduino/multiplexed-display.c. The web/hardware
+build keeps its separate dec/hex design in roms/output-display.hex,
+untouched here. If the digits come out inverted once wired, the
+CRUMB display part wants the complement - regenerate with the bytes
+inverted rather than re-wiring.
 
 In-game: open the 28C16's Hex Editor and load the matching file. CRUMB
 does not persist EEPROM contents in the .cru save, so the ROMs must be
@@ -50,6 +59,40 @@ import genroms                      # noqa: E402 - the tables' home
 
 ROM_SIZE = 2048                     # 28C16: 2K x 8
 
+# Ben Eater's digit patterns, the sketch's digits[] verbatim
+# (arduino/multiplexed-display.c; identical to genroms.SEG_DIGITS,
+# kept local so the CRUMB display image stands on its own).
+DIGITS = [0x7e, 0x30, 0x6d, 0x79, 0x33, 0x5b, 0x5f, 0x70, 0x7f, 0x7b]
+
+
+def multiplexed_display():
+    """U45: the output module's display ROM, Ben Eater's own image,
+    transcribed from his programmer sketch multiplexed-display.ino
+    (beneater/eeprom-programmer; youtu.be/dLh1n2dErzE; local copy:
+    arduino/multiplexed-display.c).
+
+    The byte on A0-A7, the digit page on A8-A9 (ones, tens,
+    hundreds, sign), the bank on A10: bank 0 is unsigned decimal
+    with NO leading-zero blanking (7 reads 007) and a blank sign
+    page; bank 1024 is the two's-complement view - abs() digits
+    and a 0x01 sign byte on the sign page when the value is
+    negative. The sketch's C integer division truncates toward
+    zero; a // b on the abs() value gives the same digits.
+    """
+    rom = [0] * ROM_SIZE
+    for b in range(256):
+        rom[b] = DIGITS[b % 10]                     # ones
+        rom[256 + b] = DIGITS[b // 10 % 10]         # tens
+        rom[512 + b] = DIGITS[b // 100 % 10]        # hundreds
+        # 768 + b stays 0x00: the unsigned sign page
+        v = b - 256 if b & 0x80 else b              # the byte as signed
+        a = -v if v < 0 else v                      # the sketch's abs()
+        rom[1024 + b] = DIGITS[a % 10]              # ones, signed
+        rom[1280 + b] = DIGITS[a // 10 % 10]        # tens, signed
+        rom[1536 + b] = DIGITS[a // 100 % 10]       # hundreds, signed
+        rom[1792 + b] = 0x01 if v < 0 else 0x00     # sign
+    return bytes(rom)
+
 
 def crumb_text(img):
     """One image -> CRUMB Hex Editor text: 16 bytes per line."""
@@ -68,7 +111,7 @@ def main(argv=None):
     images = [
         ("con-rom1.hex", r1),
         ("con-rom2.hex", r2),
-        ("out-display.hex", genroms.output_display()),
+        ("out-display.hex", multiplexed_display()),
     ]
     romdir = os.path.join(HERE, "roms")
     for name, img in images:

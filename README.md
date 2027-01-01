@@ -111,10 +111,10 @@ Other projects this one stands on or learned from:
 - [beneater/eeprom-programmer](https://github.com/beneater/eeprom-programmer) -
   Ben's own repo for the Arduino Nano + 74HC595 programmer: the
   programmer sketch and schematic, the microcode sketches behind the
-  control ROMs, and the multiplexed display sketch.
-  [crumb/arduino/arduino.c](crumb/arduino/arduino.c) is his 0x55
-  shift-out test from the walkthrough; the real-hardware programmer
-  this repo will eventually build follows this design.
+  control ROMs, and the multiplexed display sketch. The
+  real-hardware programmer this repo will eventually build follows
+  this design, starting from his 0x55 shift-out test from the
+  walkthrough.
 - [hneemann/Digital](https://github.com/hneemann/Digital) - the logic
   simulator the [digital/](digital/) build is wired and verified in.
 - [ngdrascal/8bitsim](https://github.com/ngdrascal/8bitsim) - a

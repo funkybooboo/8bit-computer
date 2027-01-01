@@ -82,10 +82,16 @@ to the game's own exports).
 - `out-display.hex` - the output module's single 28C16, the
   multiplexed 4-digit design (U45): the byte on A0-A7, the digit
   page on A8-A9 (the multiplex counter), the bank on A10 - 0 is
-  the two-hex-digit view (high digit blanked below 0x10), 1024
-  the three-decimal-digit view (leading zeros blanked). If the
-  digits come out inverted once wired, the CRUMB display part
-  wants the complement - invert the bytes rather than re-wiring.
+  the unsigned decimal view (no leading-zero blanking: 7 reads
+  007, sign page blank), 1024 the two's-complement view (abs()
+  digits, sign page 0x01 when negative). The content is Ben
+  Eater's own, transcribed from his multiplexed-display.ino
+  programmer sketch (local copy: arduino/multiplexed-display.c)
+  into crumb/roms.py - the global tools stay untouched; the
+  web/hardware build's dec/hex image (roms/output-display.hex)
+  is separate and unaffected. If the digits come out inverted
+  once wired, the CRUMB display part wants the complement -
+  invert the bytes rather than re-wiring.
 
 The push script syncs `roms/` into the game's `Documents/roms`, and
 the 28C16's Hex Editor loads them from there. CRUMB does not
