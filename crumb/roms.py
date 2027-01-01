@@ -5,7 +5,7 @@ CRUMB exporter over tools/genroms.py, the repo's source of truth
 for the machine's opcodes and microcode. The control pair renders
 genroms.py's two 28C16 images as ONE shared image, byte-identical
 in both EEPROMs and paged on A7, with the ROM2 page's bit 0 masked
-- BO on this build, not genroms' FI (control_pair, below); the
+- BO on this build, not genroms' FI (control_image, below); the
 display image is the one thing this script owns - a verbatim transcription
 of Ben Eater's own sketch, deliberately kept out of the global
 tool (the CRUMB build's display is its own design, not the
@@ -15,17 +15,17 @@ space-separated hex bytes per line, 128 lines, trailing space, LF
 - byte-identical to the files CRUMB itself exports to
 Documents/roms).
 
-  roms/con-rom1.hex    control pair, ONE shared image paged on
-  roms/con-rom2.hex    A7 - the two files are byte-identical;
-                       either loads into either chip (U47/U52)
+  roms/con.hex          the control pair's ONE shared image -
+                       loaded into BOTH control EEPROMs; A7
+                       picks each chip's half (U47/U52)
   roms/out-display.hex  the output module's display ROM         (U45)
 
 Control addressing (genroms.py, per docs/dev/microcode.md): step on
 A0-A2, opcode on A3-A6, CF on A8, ZF on A9, A7 and A10 free in the
 shared tables. This build wires A7 to a level on each chip - ROM1
 to ground, ROM2 to +5 - and burns the SAME image in both EEPROMs:
-A7 picks which half of it each chip reads, so the two hex files
-are byte-identical and either loads into either chip; A10 stays
+A7 picks which half of it each chip reads, so one hex file,
+con.hex, loads into both chips; A10 stays
 grounded and the image keeps genroms' replication across it.
 Ground A8/A9 until the flags register exists: the grounded flags pin the
 CF=0/ZF=0 halves, where JC/JZ never jump and JNC/JNZ always do -
@@ -35,7 +35,7 @@ genroms' ROM1 bytes exactly; the A7=1 page, bits 7..0 =
 EO SU BI OI CE CO J BO -
 genroms' ROM2 with one pin rewired: the page's bit 0 carries BO (the B
 register's output enable, U23's ~OE through inverter U10), not FI
-(the flags register is not built yet), and control_pair masks it to
+(the flags register is not built yet), and control_image masks it to
 zero because no instruction asserts BO - unmasked, the FI bits set
 on the ADD/SUB/ADDI/SUBI/DBL execute steps would assert BO
 alongside EO and drive the bus twice.
@@ -78,7 +78,7 @@ ROM_SIZE = 2048                     # 28C16: 2K x 8
 
 # genroms' control-word assignment, pinned: the images this script
 # renders are correct only while genroms lays the lines out exactly
-# like this, so control_pair refuses to render if they move. ROM1
+# like this, so control_image refuses to render if they move. ROM1
 # matches this build's wiring bit for bit; ROM2's bit 0 is the one
 # pin this build wires differently - FI there, BO here (the flags
 # register is not built yet; BO is the B register's output enable,
@@ -93,7 +93,7 @@ A7_BIT = 0x80                       # the page bit: ROM1's A7 grounds,
                                     # the shared image each chip reads
 
 
-def control_pair():
+def control_image():
     """The control-ROM pair in this build's wiring: one shared image.
 
     genroms renders two 2048-byte images, one per ROM, each
@@ -103,8 +103,8 @@ def control_pair():
     chips: A7 picks which half each chip reads. The image
     interleaves genroms' two: bit 7 clear is ROM1's page (HLT MI
     RI RO IO II AI AO), bit 7 set is ROM2's page (EO SU BI OI CE
-    CO J BO). Both output files carry the same bytes; either
-    loads into either chip.
+    CO J BO). One output file, con.hex, loads into both chips;
+    A7 picks each chip's half.
 
     The ROM2 page renders genroms' bytes with bit 0 masked to
     zero - the one pin this build wires differently. In genroms'
@@ -133,7 +133,7 @@ def control_pair():
     img = bytearray(ROM_SIZE)
     for a in range(ROM_SIZE):
         img[a] = (r2 if a & A7_BIT else r1)[a & ~A7_BIT]
-    return bytes(img), bytes(img)
+    return bytes(img)
 
 # Ben Eater's digit patterns, the sketch's digits[] verbatim
 # (arduino/multiplexed-display.c; identical to genroms.SEG_DIGITS,
@@ -183,10 +183,8 @@ def main(argv=None):
         description="export the machine's ROMs in CRUMB's Hex Editor format")
     args = ap.parse_args(argv)
 
-    r1, r2 = control_pair()
     images = [
-        ("con-rom1.hex", r1),
-        ("con-rom2.hex", r2),
+        ("con.hex", control_image()),
         ("out-display.hex", multiplexed_display()),
     ]
     romdir = os.path.join(HERE, "roms")
